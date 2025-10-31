@@ -21,9 +21,12 @@ def load_css():
 
 load_css()
 
+# Main container
+st.markdown("<div class='main-container'>", unsafe_allow_html=True)
+
 # Gemini API Setup
-genai.configure(api_key="AIzaSyC5aynhef2O3dzxD-howin-ylkD_agMb3k")
-model = genai.GenerativeModel("gemini-1.5-flash")  # or "gemini-pro"
+genai.configure(api_key="AIzaSyCSd1Jn3DH1upHup6qrt05EqMlbi1vH2yY")
+model = genai.GenerativeModel("gemini-2.5-flash")  # or "gemini-pro"
 
 # Fetch News
 def fetch_news(topic="world"):
@@ -64,9 +67,9 @@ def main():
     # Header
     st.markdown(
         """
-        <div style='text-align: center; margin-bottom: 2rem;'>
-            <h1 style='color: #1a73e8;'>🌍 Global News Tracker</h1>
-            <p style='color: #5f6368;'>Stay updated with the latest news from around the world</p>
+        <div class='header-section'>
+            <h1>🌍 Global News Tracker</h1>
+            <p>Stay updated with the latest news from around the world</p>
         </div>
         """,
         unsafe_allow_html=True
@@ -75,7 +78,7 @@ def main():
     # Search Section
     with st.container():
         st.markdown("<div class='search-section'>", unsafe_allow_html=True)
-        st.markdown("<h2 style='margin-top: 0; color: #1a73e8;'>Search News</h2>", unsafe_allow_html=True)
+        st.markdown("<h2>Search News</h2>", unsafe_allow_html=True)
         
         col1, col2 = st.columns([3, 1])
         
@@ -88,9 +91,9 @@ def main():
             )
         
         # Button actions
-        col1, col2, col3 = st.columns([2, 1, 1])
+        col1, col2 = st.columns([1, 1])
         with col1:
-            search_clicked = st.button("🔍 Search News", use_container_width=True, type="primary")
+            search_clicked = st.button("🔍 Search News", use_container_width=True)
         with col2:
             clear_clicked = st.button("🔄 Clear Results", use_container_width=True)
         
@@ -115,7 +118,7 @@ def main():
             try:
                 articles = fetch_news(query)
                 if not articles:
-                    st.warning("No articles found. Please try a different search term.")
+                    st.markdown("<div class='warning-container'>No articles found. Please try a different search term.</div>", unsafe_allow_html=True)
                     return
                     
                 clusters = cluster_articles(articles)
@@ -123,14 +126,14 @@ def main():
                 for label, group in clusters.items():
                     with st.container():
                         st.markdown("<div class='news-card'>", unsafe_allow_html=True)
-                        st.markdown(f"<h2 style='color: #1a73e8;'>📌 Topic #{label + 1}</h2>", unsafe_allow_html=True)
+                        st.markdown(f"<h2>📌 Topic #{label + 1}</h2>", unsafe_allow_html=True)
                         
                         # Show summary
                         summary = summarize_cluster(group)
                         st.markdown(
-                            f"<div style='background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;'>
-                                <p style='margin: 0; line-height: 1.6;'>{summary}</p>
-                            </div>",
+                            f"""<div class='summary-container'>
+                                <p>{summary}</p>
+                            </div>""",
                             unsafe_allow_html=True
                         )
                         
@@ -139,11 +142,11 @@ def main():
                             for article in group:
                                 st.markdown(
                                     f"""
-                                    <div style='padding: 0.75rem 0; border-bottom: 1px solid #f0f0f0;'>
-                                        <a href="{article['link']}" target="_blank" style='text-decoration: none; color: #1a73e8;'>
+                                    <div class='article-item'>
+                                        <a class='article-link' href="{article['link']}" target="_blank">
                                             {article['title']}
                                         </a>
-                                        <p style='margin: 0.25rem 0 0; font-size: 0.9em; color: #5f6368;'>
+                                        <p class='article-summary'>
                                             {article['summary'][:150]}...
                                         </p>
                                     </div>
@@ -155,8 +158,9 @@ def main():
                         st.write("")  # Add some space between cards
                 
             except Exception as e:
-                st.error("An error occurred while fetching news. Please try again later.")
+                st.markdown("<div class='error-container'>An error occurred while fetching news. Please try again later.</div>", unsafe_allow_html=True)
                 st.exception(e)
 
 if __name__ == "__main__":
     main()
+    st.markdown("</div>", unsafe_allow_html=True)  # Close main container
